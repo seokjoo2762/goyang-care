@@ -197,7 +197,9 @@
     }
 
     textarea { min-height: 82px; resize: vertical; }
-    .row-flex { display: flex; gap: 8px; margin-bottom: 10px; }
+    .row-flex { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
+    .row-flex input { flex: 1; min-width: 0; width: auto; }
+    .row-flex button { white-space: nowrap; flex-shrink: 0; }
     .chip-list { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .chip {
@@ -474,7 +476,7 @@
   </div>
 
   <script>
-    const ACCESS_PIN = "19141935";
+    const ACCESS_PIN = "12345678";
     const KEYS = { logs: "care_logs_v2", names: "care_names_v2", checks: "care_checks_v2" };
     const GROUPS = ["고양 1집단", "고양 2집단", "고양 3집단", "고양 4집단"];
 
