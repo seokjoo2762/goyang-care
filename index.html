@@ -58,8 +58,8 @@
 
     .pin-input {
       width: 100%;
-      font-size: 1.4rem;
-      letter-spacing: 0.45em;
+      font-size: 1.2rem;
+      letter-spacing: 0.22em;
       text-align: center;
       padding: 12px 14px;
       border: 1px solid var(--border-strong);
@@ -316,8 +316,8 @@
   <div class="app-container">
     <section id="lockScreen" class="lock-screen">
       <h1>연로한 전도인 돌봄 기록</h1>
-      <p>접속 비밀번호(숫자 4자리)를 입력해 주세요.</p>
-      <input type="password" id="pinInput" class="pin-input" maxlength="4" inputmode="numeric" placeholder="0000" />
+      <p>접속 비밀번호(숫자 8자리)를 입력해 주세요.</p>
+      <input type="password" id="pinInput" class="pin-input" maxlength="8" inputmode="numeric" placeholder="00000000" />
       <div id="lockError" class="lock-error"></div>
       <button type="button" id="unlockBtn" class="btn-primary" style="width:100%;">확인</button>
     </section>
@@ -474,6 +474,10 @@
 
     function unlock() {
       const val = document.getElementById("pinInput").value.trim();
+      if (val.length !== 8) {
+        document.getElementById("lockError").textContent = "숫자 8자리를 모두 입력해 주세요.";
+        return;
+      }
       if (val === ACCESS_PIN) {
         document.getElementById("lockError").textContent = "";
         document.getElementById("pinInput").value = "";
@@ -486,12 +490,10 @@
     }
 
     function render() {
-      // 이름 목록
       document.getElementById("nameDatalist").innerHTML = db.names.map((n) => `<option value="${esc(n)}"></option>`).join("");
       document.getElementById("quickNames").innerHTML = db.names.map((n) => `<button type="button" class="chip pick-name" data-n="${esc(n)}">${esc(n)}</button>`).join("");
       document.getElementById("nameListBox").innerHTML = db.names.map((n) => `<span class="chip">${esc(n)}<button type="button" class="chip-del del-name" data-n="${esc(n)}">x</button></span>`).join("");
 
-      // 점검 항목
       document.getElementById("checkBoxList").innerHTML = db.checks.map((c) => `
         <div class="check-row">
           <label class="check-label">
@@ -502,7 +504,6 @@
         </div>
       `).join("");
 
-      // 대시보드
       const sorted = [...db.logs].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
       document.getElementById("dTotal").textContent = `${db.logs.length}건`;
       document.getElementById("dTotalSub").textContent = sorted[0] ? `최근 기록: ${sorted[0].date}` : "최근 기록: 없음";
@@ -518,7 +519,6 @@
       document.getElementById("dG34").textContent = `${g3.length + g4.length}건`;
       document.getElementById("dG34Sub").textContent = `3집단: ${g3.length}건 / 4집단: ${g4.length}건`;
 
-      // 요약 표
       const targetGroups = db.group === "ALL" ? GROUPS : [db.group];
       document.getElementById("summaryTbody").innerHTML = targetGroups.map((g) => {
         const list = [...gCount(g)].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
@@ -526,7 +526,6 @@
         return `<tr><td><span class="badge">${esc(g)}</span></td><td><strong>${list.length}건</strong></td><td>${esc(latestOf(list))}</td><td>${esc(summary)}</td></tr>`;
       }).join("");
 
-      // 상세 기록
       const kw = db.keyword.trim().toLowerCase();
       const filtered = sorted.filter((x) => (db.group === "ALL" || x.group === db.group) && (!kw || `${x.date} ${x.group} ${x.name} ${x.note}`.toLowerCase().includes(kw)));
       document.getElementById("countBadge").textContent = `${db.group === "ALL" ? "전체" : db.group} ${filtered.length}건`;
