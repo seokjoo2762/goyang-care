@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>고양 1~4집단 연로한 부부 돌봄 기록부</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --g1: #2563eb; --g2: #059669; --g3: #d97706; --g4: #7c3aed; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 680px; margin: 0 auto; padding: 16px; }
+    #lock-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 85vh; text-align: center; }
+    .lock-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 32px 24px; width: 100%; max-width: 340px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    .lock-box input { width: 100%; padding: 12px; font-size: 20px; text-align: center; letter-spacing: 6px; border: 1px solid var(--border); border-radius: 8px; margin: 16px 0; }
+    header { background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--primary); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    header h1 { margin: 0 0 6px 0; font-size: 19px; }
+    header p { margin: 0; font-size: 13px; color: var(--muted); }
+    .handover-banner { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid #f59e0b; border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; }
+    .handover-banner .label { font-size: 12px; font-weight: 700; color: #b45309; margin-bottom: 4px; }
+    .handover-banner .content { font-size: 14px; color: #78350f; white-space: pre-wrap; }
+    details.guide-box { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; font-size: 13px; }
+    details.guide-box summary { font-weight: 700; cursor: pointer; color: var(--text); }
+    details.guide-box ul { margin: 10px 0 0 0; padding-left: 18px; color: #334155; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 14px 0; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input[type="text"], input[type="date"], select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; color: var(--text); }
+    textarea { resize: vertical; min-height: 68px; }
+    .checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+    .checklist label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 400; color: var(--text); background: #f8fafc; padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #334155; font-size: 12px; padding: 6px 10px; width: auto; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; font-size: 12px; padding: 6px 10px; width: auto; }
+    .log-item { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
+    .log-item[data-group="고양 1집단"] { border-left-color: var(--g1); }
+    .log-item[data-group="고양 2집단"] { border-left-color: var(--g2); }
+    .log-item[data-group="고양 3집단"] { border-left-color: var(--g3); }
+    .log-item[data-group="고양 4집단"] { border-left-color: var(--g4); }
+    .log-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #fff; }
+    .badge-g1 { background: var(--g1); } .badge-g2 { background: var(--g2); } .badge-g3 { background: var(--g3); } .badge-g4 { background: var(--g4); }
+    .log-meta { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    .log-section { font-size: 14px; margin-bottom: 6px; white-space: pre-wrap; }
+    .log-section strong { color: #0f172a; font-size: 13px; }
+    .log-handover { margin-top: 8px; padding: 8px 10px; background: #fefce8; border-radius: 6px; font-size: 13px; color: #854d0e; }
+    .log-actions { display: flex; gap: 6px; justify-content: flex-end; margin-top: 10px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="lock-screen">
+    <div class="lock-box">
+      <h2 style="margin:0 0 6px 0; font-size:18px;">감독자 전용 기록부</h2>
+      <p style="margin:0; font-size:13px; color:var(--muted);">접속 비밀번호 4자리를 입력하세요</p>
+      <input type="password" id="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+      <button class="btn" onclick="checkPin()">확인</button>
+      <p id="pin-error" style="color:#dc2626; font-size:12px; margin-top:8px; display:none;">비밀번호가 일치하지 않습니다.</p>
+    </div>
+  </div>
+  <div id="app-screen" style="display:none;">
+    <header>
+      <h1>연로한 부부 주간 돌봄 기록부</h1>
+      <p>고양 1집단 → 2집단 → 3집단 → 4집단 순환 관리</p>
+    </header>
+    <div class="handover-banner">
+      <div class="label">📌 다음 집단 필수 인계사항 (최신 기록 기준)</div>
+      <div class="content" id="latest-handover">등록된 인계사항이 없습니다.</div>
+    </div>
+    <details class="guide-box">
+      <summary>📋 방문 전 필수 체크 및 주의사항 보기 (터치)</summary>
+      <ul>
+        <li><strong>방문 시간:</strong> 요양보호사 방문 시간과 겹치지 않도록 사전에 확인 후 방문합니다.</li>
+        <li><strong>기본 점검:</strong> 냉장고 상한 음식 정리, 복용 약 확인, 쓰레기 배출, 가스/전기 안전 점검.</li>
+        <li><strong>물품 구매 정산:</strong> 생필품 대리 구매 시 영수증을 보관하고 기록에 품목과 금액을 남깁니다.</li>
+        <li><strong>인계 작성:</strong> 다음 주 담당 집단이 미리 준비해야 할 사항(쌀/생수 부족, 병원 동행 등)을 반드시 기록합니다.</li>
+      </ul>
+    </details>
+    <div class="card">
+      <h2>
+        <span id="form-title">새 방문 기록 작성</span>
+        <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display:none;" onclick="resetForm()">수정 취소</button>
+      </h2>
+      <input type="hidden" id="edit-id" />
+      <div class="form-row">
+        <div><label>방문 날짜</label><input type="date" id="visit-date" /></div>
+        <div>
+          <label>담당 집단</label>
+          <select id="group-name">
+            <option value="고양 1집단">고양 1집단</option>
+            <option value="고양 2집단">고양 2집단</option>
+            <option value="고양 3집단">고양 3집단</option>
+            <option value="고양 4집단">고양 4집단</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label>방문자 성명 (2인 1조 권장)</label><input type="text" id="visitors" placeholder="예: 홍길동, 김영희" /></div>
+      <div class="form-group">
+        <label>기본 점검 완료 항목</label>
+        <div class="checklist">
+          <label><input type="checkbox" value="식사/반찬 지원" class="chk-item" /> 식사/반찬 지원</label>
+          <label><input type="checkbox" value="청소/쓰레기 배출" class="chk-item" /> 청소/쓰레기 배출</label>
+          <label><input type="checkbox" value="복용 약/건강 확인" class="chk-item" /> 복용 약/건강 확인</label>
+          <label><input type="checkbox" value="생필품 구매/심부름" class="chk-item" /> 생필품 구매/심부름</label>
+        </div>
+      </div>
+      <div class="form-group"><label>세부 도움 내용 및 부부 건강·생활 특이사항</label><textarea id="details" placeholder="수행한 도움 내용과 어르신들의 건강 상태, 기분, 특이사항을 적어주세요."></textarea></div>
+      <div class="form-group"><label>다음 주 담당 집단 인계사항</label><textarea id="handover" placeholder="다음 주 집단이 챙겨야 할 물품이나 확인 사항을 적어주세요. (예: 쌀 10kg 구매 필요)"></textarea></div>
+      <button class="btn" id="save-btn" onclick="saveLog()">기록 저장하기</button>
+    </div>
+    <div id="log-list"><p style="text-align:center; color:var(--muted); font-size:14px;">기록을 불러오는 중...</p></div>
+  </div>
+</div>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyCOXOQpJ4Z-OQcIc_FA1NyvRYyRUR2TOFV8",
+    authDomain: "goyang-care-log.firebaseapp.com",
+    projectId: "goyang-care-log",
+    storageBucket: "goyang-care-log.firebasestorage.app",
+    messagingSenderId: "638718431550",
+    appId: "1:638718431550:web:2e5aff5ed0513deeb7dc6f"
+  };
+  const ACCESS_PIN = "1234";
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const logsCol = collection(db, "care_logs");
+  document.getElementById("visit-date").valueAsDate = new Date();
+  if (sessionStorage.getItem("unlocked") === "true") unlockApp();
+  window.checkPin = function () {
+    if (document.getElementById("pin-input").value === ACCESS_PIN) { sessionStorage.setItem("unlocked", "true"); unlockApp(); }
+    else document.getElementById("pin-error").style.display = "block";
+  };
+  document.getElementById("pin-input").addEventListener("keypress", (e) => { if (e.key === "Enter") window.checkPin(); });
+  function unlockApp() { document.getElementById("lock-screen").style.display = "none"; document.getElementById("app-screen").style.display = "block"; loadLogs(); }
+  async function loadLogs() {
+    const listEl = document.getElementById("log-list");
+    try {
+      const q = query(logsCol, orderBy("visitDate", "desc"));
+      const snapshot = await getDocs(q);
+      const items = [];
+      snapshot.forEach((docSnap) => items.push({ id: docSnap.id, ...docSnap.data() }));
+      if (items.length === 0) {
+        listEl.innerHTML = `<p style="text-align:center; color:var(--muted); font-size:14px;">아직 작성된 기록이 없습니다. 첫 번째 기록을 남겨보세요.</p>`;
+        document.getElementById("latest-handover").textContent = "등록된 인계사항이 없습니다.";
+        return;
+      }
+      const latestWithHandover = items.find(i => i.handover && i.handover.trim() !== "");
+      document.getElementById("latest-handover").textContent = latestWithHandover ? `[${latestWithHandover.visitDate} / ${latestWithHandover.groupName}] ${latestWithHandover.handover}` : "특별한 인계사항이 없습니다.";
+      listEl.innerHTML = items.map(item => {
+        const badgeClass = item.groupName === "고양 1집단" ? "badge-g1" : item.groupName === "고양 2집단" ? "badge-g2" : item.groupName === "고양 3집단" ? "badge-g3" : "badge-g4";
+        const checksText = (item.checks && item.checks.length > 0) ? item.checks.join(" · ") : "선택 항목 없음";
+        return `<div class="log-item" data-group="${item.groupName}"><div class="log-header"><span class="badge ${badgeClass}">${item.groupName}</span><span style="font-size:13px; font-weight:700; color:#334155;">${item.visitDate}</span></div><div class="log-meta">방문자: ${escapeHtml(item.visitors || "-")} | 점검: ${escapeHtml(checksText)}</div><div class="log-section"><strong>활동 및 특이사항:</strong><br/>${escapeHtml(item.details || "-")}</div>${item.handover ? `<div class="log-handover"><strong>다음 주 인계:</strong> ${escapeHtml(item.handover)}</div>` : ""}<div class="log-actions"><button class="btn btn-secondary" onclick='editLog(${JSON.stringify(item).replace(/'/g, "&#39;")})'>수정</button><button class="btn btn-danger" onclick="deleteLog('${item.id}')">삭제</button></div></div>`;
+      }).join("");
+    } catch (err) { listEl.innerHTML = `<p style="text-align:center; color:#dc2626; font-size:13px;">데이터를 불러오지 못했습니다. Firestore 규칙 게시 여부를 확인해 주세요.</p>`; }
+  }
+  window.saveLog = async function () {
+    const editId = document.getElementById("edit-id").value;
+    const visitDate = document.getElementById("visit-date").value;
+    const groupName = document.getElementById("group-name").value;
+    const visitors = document.getElementById("visitors").value.trim();
+    const details = document.getElementById("details").value.trim();
+    const handover = document.getElementById("handover").value.trim();
+    const checks = Array.from(document.querySelectorAll(".chk-item:checked")).map(el => el.value);
+    if (!visitDate || !visitors) { alert("방문 날짜와 방문자 성명을 입력해 주세요."); return; }
+    const saveBtn = document.getElementById("save-btn"); saveBtn.disabled = true; saveBtn.textContent = "저장 중...";
+    try {
+      const payload = { visitDate, groupName, visitors, checks, details, handover, updatedAt: serverTimestamp() };
+      if (editId) await updateDoc(doc(db, "care_logs", editId), payload);
+      else await addDoc(logsCol, payload);
+      window.resetForm(); await loadLogs();
+    } catch (err) { alert("저장 중 오류가 발생했습니다."); }
+    finally { saveBtn.disabled = false; saveBtn.textContent = "기록 저장하기"; }
+  };
+  window.editLog = function (item) {
+    document.getElementById("edit-id").value = item.id; document.getElementById("visit-date").value = item.visitDate;
+    document.getElementById("group-name").value = item.groupName; document.getElementById("visitors").value = item.visitors || "";
+    document.getElementById("details").value = item.details || ""; document.getElementById("handover").value = item.handover || "";
+    document.querySelectorAll(".chk-item").forEach(chk => { chk.checked = item.checks ? item.checks.includes(chk.value) : false; });
+    document.getElementById("form-title").textContent = `기록 수정 (${item.visitDate} / ${item.groupName})`;
+    document.getElementById("save-btn").textContent = "수정 내용 반영하기"; document.getElementById("cancel-edit-btn").style.display = "inline-block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  window.resetForm = function () {
+    document.getElementById("edit-id").value = ""; document.getElementById("visit-date").valueAsDate = new Date();
+    document.getElementById("visitors").value = ""; document.getElementById("details").value = ""; document.getElementById("handover").value = "";
+    document.querySelectorAll(".chk-item").forEach(chk => chk.checked = false);
+    document.getElementById("form-title").textContent = "새 방문 기록 작성"; document.getElementById("save-btn").textContent = "기록 저장하기";
+    document.getElementById("cancel-edit-btn").style.display = "none";
+  };
+  window.deleteLog = async function (id) {
+    if (!confirm("이 방문 기록을 삭제하시겠습니까?")) return;
+    try { await deleteDoc(doc(db, "care_logs", id)); await loadLogs(); } catch (err) { alert("삭제 중 오류가 발생했습니다."); }
+  };
+  function escapeHtml(str) { return str.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+</script>
+</body>
+</html>
