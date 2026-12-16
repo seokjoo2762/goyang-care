@@ -283,8 +283,12 @@
 
     .table-wrap { overflow-x: auto; margin-bottom: 18px; border: 1px solid var(--border-light); border-radius: var(--radius-md); }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border-light); text-align: left; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border-light); text-align: left; vertical-align: middle; }
     th { background: var(--bg-subtle); color: var(--text-secondary); font-weight: 700; white-space: nowrap; }
+    th.col-group, td.col-group { width: 115px; white-space: nowrap; }
+    th.col-count, td.col-count { width: 72px; white-space: nowrap; }
+    th.col-date, td.col-date { width: 115px; white-space: nowrap; }
+    th.col-note, td.col-note { min-width: 240px; }
     tbody tr:hover { background: var(--accent-soft); }
     tbody tr:last-child td { border-bottom: none; }
 
@@ -296,6 +300,7 @@
       font-weight: 700;
       background: var(--accent-soft);
       color: var(--accent);
+      white-space: nowrap;
     }
 
     .helper-badge {
@@ -306,6 +311,7 @@
       font-weight: 600;
       background: var(--bg-subtle);
       color: var(--text-secondary);
+      white-space: nowrap;
     }
 
     .logs-list { display: flex; flex-direction: column; gap: 12px; }
@@ -369,11 +375,9 @@
           <div id="syncStatus" class="sync-status">공용 저장소 연결 대기 중</div>
         </div>
         <div class="header-actions">
-          <button type="button" id="syncBtn">공용 동기화</button>
           <button type="button" id="csvBtn" class="btn-primary">CSV 내보내기</button>
           <button type="button" id="jsonBtn">백업(JSON) 내보내기</button>
           <button type="button" id="printBtn">인쇄 / 저장</button>
-          <button type="button" id="lockBtn">잠금</button>
         </div>
       </header>
 
@@ -489,10 +493,10 @@
               <table>
                 <thead>
                   <tr>
-                    <th>집단</th>
-                    <th>건수</th>
-                    <th>최근 일자</th>
-                    <th>주요 도움 내용</th>
+                    <th class="col-group">집단</th>
+                    <th class="col-count">건수</th>
+                    <th class="col-date">최근 일자</th>
+                    <th class="col-note">주요 도움 내용</th>
                   </tr>
                 </thead>
                 <tbody id="summaryTbody"></tbody>
@@ -508,6 +512,7 @@
 
   <script>
     const ACCESS_PIN = "19141935";
+    const AUTO_LOCK_MINUTES = 15;
     const SHEET_API_URL = "https://script.google.com/macros/s/AKfycby6JSOCpmaPmIqa4Oprn5iYjhij9-kE5k-DU33TIyAKHe1NwumRmFVmm22hOy6m_EdLGQ/exec";
     const KEYS = { logs: "care_logs_v3", names: "care_names_v3", checks: "care_checks_v3" };
     const GROUPS = ["고양 1집단", "고양 2집단", "고양 3집단", "고양 4집단"];
@@ -518,6 +523,7 @@
     ];
 
     let editingId = null;
+    let autoLockTimer = null;
     let db = {
       logs: JSON.parse(localStorage.getItem(KEYS.logs) || "[]"),
       names: JSON.parse(localStorage.getItem(KEYS.names) || "[]"),
@@ -537,12 +543,30 @@
       localStorage.setItem(KEYS.checks, JSON.stringify(db.checks));
     };
 
+    function lockScreenNow() {
+      if (autoLockTimer) clearTimeout(autoLockTimer);
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("lockScreen").style.display = "block";
+      document.getElementById("pinInput").value = "";
+    }
+
+    function resetIdleTimer() {
+      if (autoLockTimer) clearTimeout(autoLockTimer);
+      const isMainVisible = document.getElementById("mainApp").style.display !== "none";
+      if (!isMainVisible) return;
+      autoLockTimer = setTimeout(lockScreenNow, AUTO_LOCK_MINUTES * 60 * 1000);
+    }
+
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+
     async function apiFetchRemote() {
       if (!SHEET_API_URL) {
         setSyncMsg("로컬 저장 모드 (Google 스프레드시트 URL 미설정)");
         return;
       }
-      setSyncMsg("공용 기록 불러오는 중...");
+      setSyncMsg("최신 기록 불러오는 중...");
       try {
         const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`, { method: "GET" });
         const json = await res.json();
@@ -552,7 +576,7 @@
           if (Array.isArray(json.data.checks) && json.data.checks.length) db.checks = json.data.checks;
           saveLocal();
           render();
-          setSyncMsg(`공용 시트 동기화 완료 (${new Date().toLocaleTimeString("ko-KR")})`);
+          setSyncMsg(`최신 기록 반영 완료 (${new Date().toLocaleTimeString("ko-KR")})`);
         } else {
           setSyncMsg("공용 시트 응답 오류 — 로컬 기록 표시 중");
         }
@@ -568,7 +592,7 @@
         setSyncMsg("로컬 저장됨 (공용 시트 URL 미설정)");
         return;
       }
-      setSyncMsg("공용 시트에 반영 중...");
+      setSyncMsg("공용 시트에 저장 중...");
       try {
         const res = await fetch(SHEET_API_URL, {
           method: "POST",
@@ -587,7 +611,7 @@
           setSyncMsg("공용 시트 저장 오류 — 로컬에는 보관됨");
         }
       } catch (err) {
-        setSyncMsg("전송 실패 — 로컬에는 보관됨 (동기화 버튼으로 재시도)");
+        setSyncMsg("전송 실패 — 로컬에는 보관됨 (페이지 새로고침으로 재확인 가능)");
       }
     }
 
@@ -637,6 +661,7 @@
         document.getElementById("pinInput").value = "";
         document.getElementById("lockScreen").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
+        resetIdleTimer();
         render();
         apiFetchRemote();
       } else {
@@ -680,7 +705,7 @@
       document.getElementById("summaryTbody").innerHTML = targetGroups.map((g) => {
         const list = [...gCount(g)].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
         const summary = list.length ? list.slice(0, 2).map((x) => `[${x.date}] ${x.name}${x.helpers ? ` (${x.helpers})` : ""}: ${x.note || "완료"}${x.nextNote ? ` / 유의: ${x.nextNote}` : ""}`).join(" / ") : "기록 없음";
-        return `<tr><td><span class="badge">${esc(g)}</span></td><td><strong>${list.length}건</strong></td><td>${esc(latestOf(list))}</td><td>${esc(summary)}</td></tr>`;
+        return `<tr><td class="col-group"><span class="badge">${esc(g)}</span></td><td class="col-count"><strong>${list.length}건</strong></td><td class="col-date">${esc(latestOf(list))}</td><td class="col-note">${esc(summary)}</td></tr>`;
       }).join("");
 
       const kw = db.keyword.trim().toLowerCase();
@@ -739,8 +764,6 @@
     document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
     document.getElementById("unlockBtn").onclick = unlock;
     document.getElementById("pinInput").onkeydown = (e) => { if (e.key === "Enter") unlock(); };
-    document.getElementById("lockBtn").onclick = () => { document.getElementById("mainApp").style.display = "none"; document.getElementById("lockScreen").style.display = "block"; };
-    document.getElementById("syncBtn").onclick = apiFetchRemote;
     document.getElementById("cancelEditBtn").onclick = resetFormMode;
 
     document.getElementById("logForm").onsubmit = (e) => {
