@@ -40,7 +40,7 @@
       padding: 24px 16px 64px;
     }
 
-    .app-container { max-width: 1120px; margin: 0 auto; }
+    .app-container { max-width: 1180px; margin: 0 auto; }
 
     .lock-screen {
       max-width: 420px;
@@ -150,7 +150,7 @@
     .stat-value { font-size: 1.45rem; font-weight: 700; }
     .stat-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 6px; }
 
-    .main-grid { display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start; }
+    .main-grid { display: grid; grid-template-columns: 405px 1fr; gap: 22px; align-items: start; }
 
     .card {
       background: var(--bg-card);
@@ -175,6 +175,7 @@
       justify-content: space-between;
     }
 
+    .two-col-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .form-group { margin-bottom: 14px; }
     label { display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; }
 
@@ -284,6 +285,16 @@
       color: var(--accent);
     }
 
+    .helper-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
     .logs-list { display: flex; flex-direction: column; gap: 12px; }
 
     .log-card {
@@ -307,6 +318,7 @@
 
     @media (max-width: 960px) {
       .main-grid { grid-template-columns: 1fr; }
+      .two-col-mini { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 560px) {
@@ -329,7 +341,7 @@
       <header class="page-header">
         <div class="page-title-group">
           <h1>연로한 전도인 돌봄 기록</h1>
-          <p>고양 1~4집단 돌봄 일자, 대상자 이름, 기본 점검 완료 항목 및 현황 요약</p>
+          <p>고양 1~4집단 돌봄 일자, 대상자 이름, 방문·지원자, 기본 점검 완료 항목 및 현황 요약</p>
         </div>
         <div class="header-actions">
           <button type="button" id="csvBtn" class="btn-primary">CSV 내보내기</button>
@@ -372,24 +384,30 @@
           <section class="card">
             <h2 class="card-title">돌봄 기록 작성</h2>
             <form id="logForm">
-              <div class="form-group">
-                <label for="logDate">돌봄 일자</label>
-                <input type="date" id="logDate" required />
-              </div>
-              <div class="form-group">
-                <label for="logGroup">집단 선택</label>
-                <select id="logGroup">
-                  <option value="고양 1집단">고양 1집단</option>
-                  <option value="고양 2집단">고양 2집단</option>
-                  <option value="고양 3집단">고양 3집단</option>
-                  <option value="고양 4집단">고양 4집단</option>
-                </select>
+              <div class="two-col-mini">
+                <div class="form-group">
+                  <label for="logDate">돌봄 일자</label>
+                  <input type="date" id="logDate" required />
+                </div>
+                <div class="form-group">
+                  <label for="logGroup">집단 선택</label>
+                  <select id="logGroup">
+                    <option value="고양 1집단">고양 1집단</option>
+                    <option value="고양 2집단">고양 2집단</option>
+                    <option value="고양 3집단">고양 3집단</option>
+                    <option value="고양 4집단">고양 4집단</option>
+                  </select>
+                </div>
               </div>
               <div class="form-group">
                 <label for="logName">대상 전도인 이름</label>
                 <input type="text" id="logName" list="nameDatalist" placeholder="이름 입력 또는 아래 선택" required />
                 <datalist id="nameDatalist"></datalist>
                 <div id="quickNames" class="chip-list" style="margin-top:8px;"></div>
+              </div>
+              <div class="form-group">
+                <label for="logHelpers">방문·지원한 사람 (누구누구)</label>
+                <input type="text" id="logHelpers" placeholder="예: 홍길동, 김영희" />
               </div>
               <div class="form-group">
                 <label>기본 점검 완료 항목</label>
@@ -406,7 +424,9 @@
               <button type="submit" class="btn-primary" style="width:100%;">기록 저장</button>
             </form>
           </section>
+        </div>
 
+        <div>
           <section class="card">
             <h2 class="card-title">전도인 이름 추가·관리</h2>
             <div class="row-flex">
@@ -415,9 +435,7 @@
             </div>
             <div id="nameListBox" class="chip-list"></div>
           </section>
-        </div>
 
-        <div>
           <section class="card">
             <h2 class="card-title">
               <span>집단별·일자별 한눈에 보기</span>
@@ -431,7 +449,7 @@
                 <button type="button" class="pill-btn" data-group="고양 3집단">고양 3집단</button>
                 <button type="button" class="pill-btn" data-group="고양 4집단">고양 4집단</button>
               </div>
-              <input type="text" id="searchBox" placeholder="이름·내용 검색" style="max-width:210px;" />
+              <input type="text" id="searchBox" placeholder="이름·담당자·내용 검색" style="max-width:210px;" />
             </div>
 
             <div class="table-wrap">
@@ -456,7 +474,7 @@
   </div>
 
   <script>
-    const ACCESS_PIN = "12345678";
+    const ACCESS_PIN = "19141935";
     const KEYS = { logs: "care_logs_v2", names: "care_names_v2", checks: "care_checks_v2" };
     const GROUPS = ["고양 1집단", "고양 2집단", "고양 3집단", "고양 4집단"];
 
@@ -532,12 +550,12 @@
       const targetGroups = db.group === "ALL" ? GROUPS : [db.group];
       document.getElementById("summaryTbody").innerHTML = targetGroups.map((g) => {
         const list = [...gCount(g)].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-        const summary = list.length ? list.slice(0, 2).map((x) => `[${x.date}] ${x.name}: ${x.note || "완료"}`).join(" / ") : "기록 없음";
+        const summary = list.length ? list.slice(0, 2).map((x) => `[${x.date}] ${x.name}${x.helpers ? ` (${x.helpers})` : ""}: ${x.note || "완료"}`).join(" / ") : "기록 없음";
         return `<tr><td><span class="badge">${esc(g)}</span></td><td><strong>${list.length}건</strong></td><td>${esc(latestOf(list))}</td><td>${esc(summary)}</td></tr>`;
       }).join("");
 
       const kw = db.keyword.trim().toLowerCase();
-      const filtered = sorted.filter((x) => (db.group === "ALL" || x.group === db.group) && (!kw || `${x.date} ${x.group} ${x.name} ${x.note}`.toLowerCase().includes(kw)));
+      const filtered = sorted.filter((x) => (db.group === "ALL" || x.group === db.group) && (!kw || `${x.date} ${x.group} ${x.name} ${x.helpers || ""} ${x.note}`.toLowerCase().includes(kw)));
       document.getElementById("countBadge").textContent = `${db.group === "ALL" ? "전체" : db.group} ${filtered.length}건`;
 
       document.getElementById("logsContainer").innerHTML = filtered.length ? filtered.map((x) => `
@@ -546,7 +564,8 @@
             <div class="log-meta">
               <span class="badge">${esc(x.group)}</span>
               <strong>${esc(x.date)}</strong>
-              <span>${esc(x.name)}</span>
+              <span>대상: ${esc(x.name)}</span>
+              ${x.helpers ? `<span class="helper-badge">방문·지원: ${esc(x.helpers)}</span>` : ""}
             </div>
             <button type="button" class="btn-danger-soft del-log" data-id="${x.id}">삭제</button>
           </div>
@@ -577,10 +596,19 @@
       const date = document.getElementById("logDate").value;
       if (!name || !date) return;
       const done = db.checks.filter((c) => c.checked).map((c) => c.text);
-      db.logs.push({ id: String(Date.now()), date, group: document.getElementById("logGroup").value, name, note: document.getElementById("logNote").value.trim(), done });
+      db.logs.push({
+        id: String(Date.now()),
+        date,
+        group: document.getElementById("logGroup").value,
+        name,
+        helpers: document.getElementById("logHelpers").value.trim(),
+        note: document.getElementById("logNote").value.trim(),
+        done
+      });
       if (!db.names.includes(name)) db.names.push(name);
       db.checks.forEach((c) => c.checked = false);
       document.getElementById("logName").value = "";
+      document.getElementById("logHelpers").value = "";
       document.getElementById("logNote").value = "";
       save();
       render();
@@ -608,7 +636,7 @@
     document.getElementById("searchBox").oninput = (e) => { db.keyword = e.target.value; render(); };
 
     document.getElementById("csvBtn").onclick = () => {
-      const rows = [["일자", "집단", "이름", "도움내용", "완료항목"], ...db.logs.map((l) => [l.date, l.group, l.name, l.note || "", (l.done || []).join(" / ")])];
+      const rows = [["일자", "집단", "대상자", "방문·지원자", "도움내용", "완료항목"], ...db.logs.map((l) => [l.date, l.group, l.name, l.helpers || "", l.note || "", (l.done || []).join(" / ")])];
       const blob = new Blob(["\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
