@@ -98,6 +98,7 @@
     .page-header:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); }
     .page-title-group h1 { font-size: 1.5rem; font-weight: 700; }
     .page-title-group p { font-size: 0.9rem; color: var(--text-secondary); margin-top: 4px; }
+    .sync-status { font-size: 0.82rem; color: var(--text-muted); margin-top: 6px; }
     .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
     button {
@@ -122,6 +123,13 @@
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
     .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #ffffff; }
     .btn-small { padding: 7px 12px; font-size: 0.84rem; }
+    .btn-edit-soft {
+      background: var(--accent-soft);
+      border-color: #c8d8f0;
+      color: var(--accent);
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
     .btn-danger-soft {
       background: var(--danger-bg);
       border-color: #f3c6c2;
@@ -312,6 +320,7 @@
     .log-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow-md); }
     .log-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .log-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .log-actions { display: flex; gap: 6px; }
     .log-note { font-size: 0.92rem; white-space: pre-line; margin-bottom: 10px; }
     .log-next-note {
       font-size: 0.86rem;
@@ -357,8 +366,10 @@
         <div class="page-title-group">
           <h1>연로한 전도인 돌봄 기록</h1>
           <p>고양 1~4집단 돌봄 일자, 대상자 이름, 방문·지원자, 기본 점검 완료 항목 및 현황 요약</p>
+          <div id="syncStatus" class="sync-status">공용 저장소 연결 대기 중</div>
         </div>
         <div class="header-actions">
+          <button type="button" id="syncBtn">공용 동기화</button>
           <button type="button" id="csvBtn" class="btn-primary">CSV 내보내기</button>
           <button type="button" id="jsonBtn">백업(JSON) 내보내기</button>
           <button type="button" id="printBtn">인쇄 / 저장</button>
@@ -397,7 +408,10 @@
       <div class="main-grid">
         <div>
           <section class="card">
-            <h2 class="card-title">돌봄 기록 작성</h2>
+            <h2 class="card-title">
+              <span id="formTitle">돌봄 기록 작성</span>
+              <button type="button" id="cancelEditBtn" class="btn-small" style="display:none;">수정 취소</button>
+            </h2>
             <form id="logForm">
               <div class="two-col-mini">
                 <div class="form-group">
@@ -440,7 +454,7 @@
                 <label for="logNextNote">다음 방문 시 유의 사항</label>
                 <textarea id="logNextNote" placeholder="예: 오전 10시 이후 방문, 복약 여부 확인, 보호자 사전 연락"></textarea>
               </div>
-              <button type="submit" class="btn-primary" style="width:100%;">기록 저장</button>
+              <button type="submit" id="submitLogBtn" class="btn-primary" style="width:100%;">기록 저장</button>
             </form>
           </section>
         </div>
@@ -494,28 +508,123 @@
 
   <script>
     const ACCESS_PIN = "19141935";
-    const KEYS = { logs: "care_logs_v2", names: "care_names_v2", checks: "care_checks_v2" };
+    const SHEET_API_URL = "https://script.google.com/macros/s/AKfycby6JSOCpmaPmIqa4Oprn5iYjhij9-kE5k-DU33TIyAKHe1NwumRmFVmm22hOy6m_EdLGQ/exec";
+    const KEYS = { logs: "care_logs_v3", names: "care_names_v3", checks: "care_checks_v3" };
     const GROUPS = ["고양 1집단", "고양 2집단", "고양 3집단", "고양 4집단"];
+    const DEFAULT_CHECKS = [
+      { id: "c1", text: "안부 및 건강 상태 확인", checked: false },
+      { id: "c2", text: "식사·생활 불편 점검", checked: false },
+      { id: "c3", text: "필요 물품 전달 및 인계", checked: false }
+    ];
 
+    let editingId = null;
     let db = {
       logs: JSON.parse(localStorage.getItem(KEYS.logs) || "[]"),
       names: JSON.parse(localStorage.getItem(KEYS.names) || "[]"),
-      checks: JSON.parse(localStorage.getItem(KEYS.checks) || "null") || [
-        { id: "c1", text: "안부 및 건강 상태 확인", checked: false },
-        { id: "c2", text: "식사·생활 불편 점검", checked: false },
-        { id: "c3", text: "필요 물품 전달 및 인계", checked: false }
-      ],
+      checks: JSON.parse(localStorage.getItem(KEYS.checks) || "null") || DEFAULT_CHECKS.map((c) => ({ ...c })),
       group: "ALL",
       keyword: ""
     };
 
-    const save = () => {
+    const setSyncMsg = (msg) => {
+      const el = document.getElementById("syncStatus");
+      if (el) el.textContent = msg;
+    };
+
+    const saveLocal = () => {
       localStorage.setItem(KEYS.logs, JSON.stringify(db.logs));
       localStorage.setItem(KEYS.names, JSON.stringify(db.names));
       localStorage.setItem(KEYS.checks, JSON.stringify(db.checks));
     };
 
+    async function apiFetchRemote() {
+      if (!SHEET_API_URL) {
+        setSyncMsg("로컬 저장 모드 (Google 스프레드시트 URL 미설정)");
+        return;
+      }
+      setSyncMsg("공용 기록 불러오는 중...");
+      try {
+        const res = await fetch(`${SHEET_API_URL}?t=${Date.now()}`, { method: "GET" });
+        const json = await res.json();
+        if (json.ok && json.data) {
+          db.logs = Array.isArray(json.data.logs) ? json.data.logs : db.logs;
+          if (Array.isArray(json.data.names) && json.data.names.length) db.names = json.data.names;
+          if (Array.isArray(json.data.checks) && json.data.checks.length) db.checks = json.data.checks;
+          saveLocal();
+          render();
+          setSyncMsg(`공용 시트 동기화 완료 (${new Date().toLocaleTimeString("ko-KR")})`);
+        } else {
+          setSyncMsg("공용 시트 응답 오류 — 로컬 기록 표시 중");
+        }
+      } catch (err) {
+        setSyncMsg("네트워크/시트 연결 확인 필요 — 로컬 기록 표시 중");
+      }
+    }
+
+    async function apiPostAction(payload) {
+      saveLocal();
+      render();
+      if (!SHEET_API_URL) {
+        setSyncMsg("로컬 저장됨 (공용 시트 URL 미설정)");
+        return;
+      }
+      setSyncMsg("공용 시트에 반영 중...");
+      try {
+        const res = await fetch(SHEET_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (json.ok && json.data) {
+          db.logs = Array.isArray(json.data.logs) ? json.data.logs : db.logs;
+          if (Array.isArray(json.data.names) && json.data.names.length) db.names = json.data.names;
+          if (Array.isArray(json.data.checks) && json.data.checks.length) db.checks = json.data.checks;
+          saveLocal();
+          render();
+          setSyncMsg(`공용 시트 저장 완료 (${new Date().toLocaleTimeString("ko-KR")})`);
+        } else {
+          setSyncMsg("공용 시트 저장 오류 — 로컬에는 보관됨");
+        }
+      } catch (err) {
+        setSyncMsg("전송 실패 — 로컬에는 보관됨 (동기화 버튼으로 재시도)");
+      }
+    }
+
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+
+    function resetFormMode() {
+      editingId = null;
+      document.getElementById("formTitle").textContent = "돌봄 기록 작성";
+      document.getElementById("submitLogBtn").textContent = "기록 저장";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("logName").value = "";
+      document.getElementById("logHelpers").value = "";
+      document.getElementById("logNote").value = "";
+      document.getElementById("logNextNote").value = "";
+      db.checks.forEach((c) => c.checked = false);
+      render();
+    }
+
+    function startEditLog(id) {
+      const target = db.logs.find((l) => String(l.id) === String(id));
+      if (!target) return;
+      editingId = String(target.id);
+      document.getElementById("formTitle").textContent = "돌봄 기록 수정";
+      document.getElementById("submitLogBtn").textContent = "수정 내용 저장";
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+      document.getElementById("logDate").value = target.date || new Date().toISOString().slice(0, 10);
+      document.getElementById("logGroup").value = target.group || "고양 1집단";
+      document.getElementById("logName").value = target.name || "";
+      document.getElementById("logHelpers").value = target.helpers || "";
+      document.getElementById("logNote").value = target.note || "";
+      document.getElementById("logNextNote").value = target.nextNote || "";
+      const doneSet = new Set(target.done || []);
+      db.checks.forEach((c) => c.checked = doneSet.has(c.text));
+      render();
+      document.getElementById("logForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 
     function unlock() {
       const val = document.getElementById("pinInput").value.trim();
@@ -529,6 +638,7 @@
         document.getElementById("lockScreen").style.display = "none";
         document.getElementById("mainApp").style.display = "block";
         render();
+        apiFetchRemote();
       } else {
         document.getElementById("lockError").textContent = "비밀번호가 맞지 않습니다.";
       }
@@ -586,7 +696,10 @@
               <span>대상: ${esc(x.name)}</span>
               ${x.helpers ? `<span class="helper-badge">방문·지원: ${esc(x.helpers)}</span>` : ""}
             </div>
-            <button type="button" class="btn-danger-soft del-log" data-id="${x.id}">삭제</button>
+            <div class="log-actions">
+              <button type="button" class="btn-edit-soft edit-log" data-id="${esc(x.id)}">수정</button>
+              <button type="button" class="btn-danger-soft del-log" data-id="${esc(x.id)}">삭제</button>
+            </div>
           </div>
           <div class="log-note">${esc(x.note || "(내용 없음)")}</div>
           ${x.nextNote ? `<div class="log-next-note"><strong>다음 방문 시 유의 사항:</strong> ${esc(x.nextNote)}</div>` : ""}
@@ -599,16 +712,36 @@
 
     function bindDynamic() {
       document.querySelectorAll(".pick-name").forEach((b) => b.onclick = () => { document.getElementById("logName").value = b.dataset.n; });
-      document.querySelectorAll(".del-name").forEach((b) => b.onclick = () => { db.names = db.names.filter((n) => n !== b.dataset.n); save(); render(); });
-      document.querySelectorAll(".chk-toggle").forEach((i) => i.onchange = () => { const item = db.checks.find((c) => c.id === i.dataset.id); if (item) { item.checked = i.checked; save(); render(); } });
-      document.querySelectorAll(".del-chk").forEach((b) => b.onclick = () => { db.checks = db.checks.filter((c) => c.id !== b.dataset.id); save(); render(); });
-      document.querySelectorAll(".del-log").forEach((b) => b.onclick = () => { db.logs = db.logs.filter((l) => l.id !== b.dataset.id); save(); render(); });
+      document.querySelectorAll(".del-name").forEach((b) => b.onclick = () => {
+        db.names = db.names.filter((n) => n !== b.dataset.n);
+        apiPostAction({ action: "saveNames", names: db.names });
+      });
+      document.querySelectorAll(".chk-toggle").forEach((i) => i.onchange = () => {
+        const item = db.checks.find((c) => c.id === i.dataset.id);
+        if (item) {
+          item.checked = i.checked;
+          apiPostAction({ action: "saveChecks", checks: db.checks });
+        }
+      });
+      document.querySelectorAll(".del-chk").forEach((b) => b.onclick = () => {
+        db.checks = db.checks.filter((c) => c.id !== b.dataset.id);
+        apiPostAction({ action: "saveChecks", checks: db.checks });
+      });
+      document.querySelectorAll(".edit-log").forEach((b) => b.onclick = () => startEditLog(b.dataset.id));
+      document.querySelectorAll(".del-log").forEach((b) => b.onclick = () => {
+        const targetId = String(b.dataset.id);
+        db.logs = db.logs.filter((l) => String(l.id) !== targetId);
+        if (editingId === targetId) resetFormMode();
+        apiPostAction({ action: "deleteLog", id: targetId });
+      });
     }
 
     document.getElementById("logDate").value = new Date().toISOString().slice(0, 10);
     document.getElementById("unlockBtn").onclick = unlock;
     document.getElementById("pinInput").onkeydown = (e) => { if (e.key === "Enter") unlock(); };
     document.getElementById("lockBtn").onclick = () => { document.getElementById("mainApp").style.display = "none"; document.getElementById("lockScreen").style.display = "block"; };
+    document.getElementById("syncBtn").onclick = apiFetchRemote;
+    document.getElementById("cancelEditBtn").onclick = resetFormMode;
 
     document.getElementById("logForm").onsubmit = (e) => {
       e.preventDefault();
@@ -616,34 +749,60 @@
       const date = document.getElementById("logDate").value;
       if (!name || !date) return;
       const done = db.checks.filter((c) => c.checked).map((c) => c.text);
-      db.logs.push({
-        id: String(Date.now()),
+      const record = {
+        id: editingId || String(Date.now()),
         date,
         group: document.getElementById("logGroup").value,
         name,
         helpers: document.getElementById("logHelpers").value.trim(),
         note: document.getElementById("logNote").value.trim(),
         nextNote: document.getElementById("logNextNote").value.trim(),
-        done
-      });
-      if (!db.names.includes(name)) db.names.push(name);
+        done,
+        updatedAt: new Date().toISOString()
+      };
+
+      const idx = db.logs.findIndex((l) => String(l.id) === String(record.id));
+      if (idx >= 0) db.logs[idx] = record;
+      else db.logs.push(record);
+
+      let namesUpdated = false;
+      if (!db.names.includes(name)) {
+        db.names.push(name);
+        namesUpdated = true;
+      }
+
+      editingId = null;
+      document.getElementById("formTitle").textContent = "돌봄 기록 작성";
+      document.getElementById("submitLogBtn").textContent = "기록 저장";
+      document.getElementById("cancelEditBtn").style.display = "none";
       db.checks.forEach((c) => c.checked = false);
       document.getElementById("logName").value = "";
       document.getElementById("logHelpers").value = "";
       document.getElementById("logNote").value = "";
       document.getElementById("logNextNote").value = "";
-      save();
-      render();
+
+      apiPostAction({ action: "upsertLog", log: record });
+      if (namesUpdated) {
+        apiPostAction({ action: "saveNames", names: db.names });
+      }
     };
 
     document.getElementById("addNameBtn").onclick = () => {
       const v = document.getElementById("newNameInput").value.trim();
-      if (v && !db.names.includes(v)) { db.names.push(v); document.getElementById("newNameInput").value = ""; save(); render(); }
+      if (v && !db.names.includes(v)) {
+        db.names.push(v);
+        document.getElementById("newNameInput").value = "";
+        apiPostAction({ action: "saveNames", names: db.names });
+      }
     };
 
     document.getElementById("addCheckBtn").onclick = () => {
       const v = document.getElementById("newCheckInput").value.trim();
-      if (v) { db.checks.push({ id: "c" + Date.now(), text: v, checked: false }); document.getElementById("newCheckInput").value = ""; save(); render(); }
+      if (v) {
+        db.checks.push({ id: "c" + Date.now(), text: v, checked: false });
+        document.getElementById("newCheckInput").value = "";
+        apiPostAction({ action: "saveChecks", checks: db.checks });
+      }
     };
 
     const setGroup = (g) => {
