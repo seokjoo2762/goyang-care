@@ -282,13 +282,14 @@
     .pill-btn.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
 
     .table-wrap { overflow-x: auto; margin-bottom: 18px; border: 1px solid var(--border-light); border-radius: var(--radius-md); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border-light); text-align: left; vertical-align: middle; }
+    table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border-light); text-align: left; vertical-align: middle; line-height: 1.45; }
     th { background: var(--bg-subtle); color: var(--text-secondary); font-weight: 700; white-space: nowrap; }
     th.col-group, td.col-group { width: 115px; white-space: nowrap; }
     th.col-count, td.col-count { width: 72px; white-space: nowrap; }
     th.col-date, td.col-date { width: 115px; white-space: nowrap; }
-    th.col-note, td.col-note { min-width: 240px; }
+    th.col-note, td.col-note { width: auto; overflow-wrap: anywhere; word-break: break-word; }
+    tbody tr { height: 46px; }
     tbody tr:hover { background: var(--accent-soft); }
     tbody tr:last-child td { border-bottom: none; }
 
