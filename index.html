@@ -20,6 +20,9 @@
       --accent-hover: #1b365d;
       --success-bg: #edf7f1;
       --success-text: #1e6b43;
+      --warn-bg: #fff8e7;
+      --warn-border: #f3d796;
+      --warn-text: #8a5a00;
       --danger-bg: #fdf1f0;
       --danger-text: #a93226;
       --shadow-sm: 0 2px 8px rgba(24, 28, 34, 0.04);
@@ -196,7 +199,7 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    textarea { min-height: 82px; resize: vertical; }
+    textarea { min-height: 78px; resize: vertical; }
     .row-flex { display: flex; align-items: stretch; gap: 8px; margin-bottom: 10px; }
     .row-flex input { flex: 1; min-width: 0; width: auto; }
     .row-flex button { white-space: nowrap; flex-shrink: 0; }
@@ -310,6 +313,16 @@
     .log-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
     .log-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .log-note { font-size: 0.92rem; white-space: pre-line; margin-bottom: 10px; }
+    .log-next-note {
+      font-size: 0.86rem;
+      white-space: pre-line;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
     .log-checks { display: flex; flex-wrap: wrap; gap: 6px; }
     .log-tag { font-size: 0.78rem; padding: 3px 8px; border-radius: 6px; background: var(--success-bg); color: var(--success-text); }
     .empty-box { text-align: center; padding: 32px 16px; color: var(--text-muted); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); }
@@ -422,6 +435,10 @@
               <div class="form-group">
                 <label for="logNote">도움 내용</label>
                 <textarea id="logNote" placeholder="방문 및 지원 내용을 적어 주세요."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="logNextNote">다음 방문 시 유의 사항</label>
+                <textarea id="logNextNote" placeholder="예: 오전 10시 이후 방문, 복약 여부 확인, 보호자 사전 연락"></textarea>
               </div>
               <button type="submit" class="btn-primary" style="width:100%;">기록 저장</button>
             </form>
@@ -552,12 +569,12 @@
       const targetGroups = db.group === "ALL" ? GROUPS : [db.group];
       document.getElementById("summaryTbody").innerHTML = targetGroups.map((g) => {
         const list = [...gCount(g)].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-        const summary = list.length ? list.slice(0, 2).map((x) => `[${x.date}] ${x.name}${x.helpers ? ` (${x.helpers})` : ""}: ${x.note || "완료"}`).join(" / ") : "기록 없음";
+        const summary = list.length ? list.slice(0, 2).map((x) => `[${x.date}] ${x.name}${x.helpers ? ` (${x.helpers})` : ""}: ${x.note || "완료"}${x.nextNote ? ` / 유의: ${x.nextNote}` : ""}`).join(" / ") : "기록 없음";
         return `<tr><td><span class="badge">${esc(g)}</span></td><td><strong>${list.length}건</strong></td><td>${esc(latestOf(list))}</td><td>${esc(summary)}</td></tr>`;
       }).join("");
 
       const kw = db.keyword.trim().toLowerCase();
-      const filtered = sorted.filter((x) => (db.group === "ALL" || x.group === db.group) && (!kw || `${x.date} ${x.group} ${x.name} ${x.helpers || ""} ${x.note}`.toLowerCase().includes(kw)));
+      const filtered = sorted.filter((x) => (db.group === "ALL" || x.group === db.group) && (!kw || `${x.date} ${x.group} ${x.name} ${x.helpers || ""} ${x.note} ${x.nextNote || ""}`.toLowerCase().includes(kw)));
       document.getElementById("countBadge").textContent = `${db.group === "ALL" ? "전체" : db.group} ${filtered.length}건`;
 
       document.getElementById("logsContainer").innerHTML = filtered.length ? filtered.map((x) => `
@@ -572,6 +589,7 @@
             <button type="button" class="btn-danger-soft del-log" data-id="${x.id}">삭제</button>
           </div>
           <div class="log-note">${esc(x.note || "(내용 없음)")}</div>
+          ${x.nextNote ? `<div class="log-next-note"><strong>다음 방문 시 유의 사항:</strong> ${esc(x.nextNote)}</div>` : ""}
           <div class="log-checks">${(x.done || []).map((t) => `<span class="log-tag">${esc(t)}</span>`).join("")}</div>
         </article>
       `).join("") : `<div class="empty-box">표시할 돌봄 기록이 없습니다.</div>`;
@@ -605,6 +623,7 @@
         name,
         helpers: document.getElementById("logHelpers").value.trim(),
         note: document.getElementById("logNote").value.trim(),
+        nextNote: document.getElementById("logNextNote").value.trim(),
         done
       });
       if (!db.names.includes(name)) db.names.push(name);
@@ -612,6 +631,7 @@
       document.getElementById("logName").value = "";
       document.getElementById("logHelpers").value = "";
       document.getElementById("logNote").value = "";
+      document.getElementById("logNextNote").value = "";
       save();
       render();
     };
@@ -638,7 +658,7 @@
     document.getElementById("searchBox").oninput = (e) => { db.keyword = e.target.value; render(); };
 
     document.getElementById("csvBtn").onclick = () => {
-      const rows = [["일자", "집단", "대상자", "방문·지원자", "도움내용", "완료항목"], ...db.logs.map((l) => [l.date, l.group, l.name, l.helpers || "", l.note || "", (l.done || []).join(" / ")])];
+      const rows = [["일자", "집단", "대상자", "방문·지원자", "도움내용", "다음방문유의사항", "완료항목"], ...db.logs.map((l) => [l.date, l.group, l.name, l.helpers || "", l.note || "", l.nextNote || "", (l.done || []).join(" / ")])];
       const blob = new Blob(["\uFEFF" + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
